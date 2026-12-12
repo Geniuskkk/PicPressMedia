@@ -50,8 +50,6 @@ jobs:
         include:
           - os: macos-15
             targets: app,dmg
-          - os: macos-15-intel
-            targets: app,dmg
           - os: windows-latest
             targets: nsis
           - os: ubuntu-24.04

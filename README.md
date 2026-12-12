@@ -27,7 +27,7 @@ npm ci
 npm start
 ```
 
-`npm run build` 生成本机安装包。推送到 `main` 或发起 PR 时，GitHub Actions 并行运行前端检查和 Ubuntu 原生测试。推送 `v*.*.*` 标签或在 Actions 中手动运行 **Desktop checks and packages** 时，会额外为 macOS（Apple 芯片和 Intel）、Windows、Ubuntu 和 Fedora 生成安装包，可在该次运行的 Artifacts 中下载。
+`npm run build` 生成本机安装包。推送到 `main` 或发起 PR 时，GitHub Actions 并行运行前端检查和 Ubuntu 原生测试。推送 `v*.*.*` 标签或在 Actions 中手动运行 **Desktop checks and packages** 时，会额外为 macOS（仅 Apple 芯片）、Windows、Ubuntu 和 Fedora 生成安装包，可在该次运行的 Artifacts 中下载。
 
 验证命令及未完成的验收项见 [验证清单](docs/verification.md)。[发布说明](release-notes/README.md)
 
