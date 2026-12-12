@@ -57,7 +57,9 @@ jobs:
       - if: matrix.targets == 'deb'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libvips-tools libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev libssl-dev patchelf
+          # libheif's AVIF encoder is a separate plugin on Ubuntu 24.04.
+          # Explicitly install it even when libheif is already on the runner.
+          sudo apt-get install -y libvips-tools libheif-plugin-aomenc libheif-plugin-aomdec libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev libssl-dev patchelf
       - if: runner.os == 'macOS'
         run: brew install vips dylibbundler
       - if: runner.os == 'Windows'

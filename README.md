@@ -19,7 +19,7 @@
 
 - macOS 需要 Xcode Command Line Tools，执行 `brew install vips dylibbundler`。
 - Windows 需要 MSVC C++、WebView2 和 MSYS2 UCRT64 的 libvips、libheif、pkgconf、binutils。将 UCRT64 的 bin 目录加入 PATH。
-- Linux 需要 WebKitGTK 4.1、GTK3、OpenSSL、librsvg 开发包及 libvips 命令行工具，Fedora 另需 vips-heif。完整系统依赖见 [CI](.github/workflows/build.yml)。
+- Linux 需要 WebKitGTK 4.1、GTK3、OpenSSL、librsvg 开发包及 libvips 命令行工具；Ubuntu 24.04 另需 `libheif-plugin-aomenc` 和 `libheif-plugin-aomdec` 以支持 AVIF 编解码，Fedora 另需 vips-heif。完整系统依赖见 [CI](.github/workflows/build.yml)。
 
 ```sh
 cargo install tauri-cli --version "^2" --locked
