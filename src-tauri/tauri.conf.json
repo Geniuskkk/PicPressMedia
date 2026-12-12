@@ -23,6 +23,6 @@
     "active": true,
     "resources": ["media/"],
     "icon": ["../build/icons/128x128.png","../build/icon.icns","../build/icon.ico"],
-    "linux": { "deb": { "depends": ["libvips-tools","libheif-plugin-aomenc","libheif-plugin-aomdec","libwebkit2gtk-4.1-0","libgtk-3-0"] }, "rpm": { "depends": ["vips","vips-heif","webkit2gtk4.1","gtk3"] } }
+    "linux": { "deb": { "depends": ["libvips-tools","libheif-plugin-aomenc","libheif-plugin-aomdec","libwebkit2gtk-4.1-0","libgtk-3-0"] }, "rpm": { "depends": ["vips-tools","vips-heif","webkit2gtk4.1","gtk3"] } }
   }
 }

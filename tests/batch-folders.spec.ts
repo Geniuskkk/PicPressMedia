@@ -122,7 +122,7 @@ test('a folder with one image enters batch; failures can be skipped and successf
 
 test('native drop traversal drains directory pages and reports unreadable entries', async ({ page }) => {
   // Synthetic native entry objects exercise pagination and errors that file pickers cannot produce.
-  await page.evaluate(() => {
+  await page.getByText('拖拽图片到此处', { exact: true }).evaluate(dropTarget => {
     const file = (name: string) => ({ name, isFile: true, isDirectory: false, file: (resolve: (file: File) => void) => resolve(new File(['image'], name, { type: 'image/png' })) })
     const broken = { name: 'locked', isFile: false, isDirectory: true, createReader: () => ({ readEntries: (_: unknown, reject: (error: Error) => void) => reject(new Error('denied')) }) }
     const root = { name: '分页', isFile: false, isDirectory: true, createReader: () => {
@@ -133,7 +133,7 @@ test('native drop traversal drains directory pages and reports unreadable entrie
     transfer.items.add(new File(['stub'], '分页'))
     const original = DataTransferItem.prototype.webkitGetAsEntry
     DataTransferItem.prototype.webkitGetAsEntry = () => root as unknown as FileSystemEntry
-    document.querySelector('input[accept="image/*"]')!.parentElement!.previousElementSibling!.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }))
+    dropTarget.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }))
     DataTransferItem.prototype.webkitGetAsEntry = original
   })
   const dialog = page.getByRole('dialog', { name: '确认导入' })
@@ -165,7 +165,7 @@ test('scanner cancellation and portable ZIP path conflicts never lose files', as
 
 test('cancelling a pending scan cannot commit late results or disrupt a later import', async ({ page }) => {
   await page.goto('/#/batch')
-  await page.evaluate(() => {
+  await page.getByText('选择或拖入图片、文件夹以开始批量处理。', { exact: true }).evaluate(dropTarget => {
     const root = { name: '慢目录', isFile: false, isDirectory: true, createReader: () => ({
       readEntries: (resolve: (entries: unknown[]) => void) => {
         Object.assign(window, { releaseScan: () => resolve([{ name: 'late.png', isFile: true, isDirectory: false,
@@ -176,7 +176,7 @@ test('cancelling a pending scan cannot commit late results or disrupt a later im
     transfer.items.add(new File(['stub'], 'slow'))
     const original = DataTransferItem.prototype.webkitGetAsEntry
     DataTransferItem.prototype.webkitGetAsEntry = () => root as unknown as FileSystemEntry
-    document.querySelector('input[webkitdirectory]')!.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }))
+    dropTarget.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }))
     DataTransferItem.prototype.webkitGetAsEntry = original
   })
   await expect(page.getByRole('dialog', { name: '正在读取文件夹' })).toBeVisible()

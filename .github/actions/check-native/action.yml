@@ -1,0 +1,59 @@
+name: Check native desktop app
+description: Prepare the media tools and run media and Rust tests before packaging.
+inputs:
+  target:
+    description: Ubuntu check or Tauri bundle targets
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7.1.0
+      with:
+        node-version: 24
+        cache: npm
+    - uses: dtolnay/rust-toolchain@stable
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      with:
+        workspaces: src-tauri
+        key: ${{ runner.os }}-${{ runner.arch }}-${{ inputs.target == 'rpm' && 'fedora' || 'host' }}
+
+    - name: Install Ubuntu build dependencies
+      if: inputs.target == 'check' || inputs.target == 'deb'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libvips-tools libheif-plugin-aomenc libheif-plugin-aomdec \
+          libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev libssl-dev patchelf
+    - name: Verify Linux vips CLI
+      if: runner.os == 'Linux'
+      shell: bash
+      run: /usr/bin/vips --version
+    - if: runner.os == 'macOS'
+      shell: bash
+      run: brew install vips dylibbundler
+    - if: runner.os == 'Windows'
+      uses: msys2/setup-msys2@v2
+      id: msys2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          mingw-w64-ucrt-x86_64-binutils
+          mingw-w64-ucrt-x86_64-pkgconf
+          mingw-w64-ucrt-x86_64-libvips
+          mingw-w64-ucrt-x86_64-libheif
+    - if: runner.os == 'Windows'
+      shell: pwsh
+      run: '"${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append'
+
+    - name: Prepare and verify media tools
+      shell: bash
+      run: |
+        npm ci --prefer-offline --no-audit ${{ inputs.target == 'check' && '--omit=dev' || '' }}
+        npm run media
+        npm run smoke:media
+    - name: Run Rust tests
+      shell: bash
+      env:
+        CARGO_PROFILE_TEST_DEBUG: '0'
+      run: npm run test:rust

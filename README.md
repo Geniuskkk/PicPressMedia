@@ -19,7 +19,7 @@
 
 - macOS 需要 Xcode Command Line Tools，执行 `brew install vips dylibbundler`。
 - Windows 需要 MSVC C++、WebView2 和 MSYS2 UCRT64 的 libvips、libheif、pkgconf、binutils。将 UCRT64 的 bin 目录加入 PATH。
-- Linux 需要 WebKitGTK 4.1、GTK3、OpenSSL、librsvg 开发包及 libvips 命令行工具；Ubuntu 24.04 另需 `libheif-plugin-aomenc` 和 `libheif-plugin-aomdec` 以支持 AVIF 编解码，Fedora 另需 vips-heif。完整系统依赖见 [CI](.github/workflows/build.yml)。
+- Linux 需要 WebKitGTK 4.1、GTK3、OpenSSL、librsvg 开发包。图片处理依赖 `/usr/bin/vips` 和 AVIF 编解码插件。Ubuntu 24.04 安装 `libvips-tools`、`libheif-plugin-aomenc` 和 `libheif-plugin-aomdec`，Fedora 44 安装 `vips-tools` 和 `vips-heif`。完整系统依赖见 [CI](.github/workflows/build.yml)。
 
 ```sh
 cargo install tauri-cli --version "^2" --locked
@@ -27,7 +27,9 @@ npm ci
 npm start
 ```
 
-`npm run build` 生成安装包。验证命令及未完成的验收项见 [验证清单](docs/verification.md)。[发布说明](release-notes/README.md)
+`npm run build` 生成本机安装包。推送到 `main` 或发起 PR 时，GitHub Actions 并行运行前端检查和 Ubuntu 原生测试。推送 `v*.*.*` 标签或在 Actions 中手动运行 **Desktop checks and packages** 时，会额外为 macOS（Apple 芯片和 Intel）、Windows、Ubuntu 和 Fedora 生成安装包，可在该次运行的 Artifacts 中下载。
+
+验证命令及未完成的验收项见 [验证清单](docs/verification.md)。[发布说明](release-notes/README.md)
 
 ## English
 
