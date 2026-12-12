@@ -10,3 +10,6 @@ src-tauri/media/
 .env*
 *.log
 *.tsbuildinfo
+
+/docs
+
