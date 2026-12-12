@@ -95,3 +95,11 @@ jobs:
             src-tauri/target/release/bundle/**/*.rpm
             src-tauri/target/release/bundle/**/**-setup.exe
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [renderer, package]
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/release.yml

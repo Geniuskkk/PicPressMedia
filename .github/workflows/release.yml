@@ -1,0 +1,57 @@
+name: Publish desktop release
+
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful tag build run ID to publish without rebuilding
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Verify build and tag
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_ID: ${{ inputs.run_id || github.run_id }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          sha="$GITHUB_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$BUILD_ID" =~ ^[0-9]+$ ]]
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_ID")
+            tag=$(jq -er 'select(.path == ".github/workflows/build.yml" and .event == "push" and .conclusion == "success") | .head_branch' <<< "$run")
+            sha=$(jq -er .head_sha <<< "$run")
+          fi
+          [[ "$tag" == v*.*.* ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha)" == "$sha" ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id || github.run_id }}
+          pattern: desktop-*
+          path: artifacts
+
+      - name: Publish installers to GitHub Releases
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        with:
+          tag_name: ${{ steps.source.outputs.tag }}
+          name: PicPress Media ${{ steps.source.outputs.tag }}
+          fail_on_unmatched_files: true
+          files: |
+            artifacts/**/*.dmg
+            artifacts/**/PicPressMedia.zip
+            artifacts/**/*-setup.exe
+            artifacts/**/*.deb
+            artifacts/**/*.rpm

@@ -27,7 +27,9 @@ npm ci
 npm start
 ```
 
-`npm run build` 生成本机安装包。推送到 `main` 或发起 PR 时，GitHub Actions 并行运行前端检查和 Ubuntu 原生测试。推送 `v*.*.*` 标签或在 Actions 中手动运行 **Desktop checks and packages** 时，会额外为 macOS（仅 Apple 芯片）、Windows、Ubuntu 和 Fedora 生成安装包，可在该次运行的 Artifacts 中下载。
+`npm run build` 生成本机安装包。推送到 `main` 或发起 PR 时，GitHub Actions 并行运行前端检查和 Ubuntu 原生测试。
+
+推送 `v*.*.*` 标签后，前端检查和四个平台的打包任务全部通过时，GitHub Actions 会将 macOS（仅 Apple 芯片）、Windows、Ubuntu 和 Fedora 安装包自动发布到 [Releases](https://github.com/Geniuskkk/PicPressMedia/releases)。手动运行 **Desktop checks and packages** 只生成 Artifacts。如需补发已成功的标签构建，可手动运行 **Publish desktop release**，填入原构建的运行 ID。
 
 验证命令及未完成的验收项见 [验证清单](docs/verification.md)。[发布说明](release-notes/README.md)
 
